@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }} | Hall Analyzer</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="inner">
+      <h1>ホール分析 実戦版 v2</h1>
+      <p>FastAPI + SQLite / イベント辞書 / 再現並び / 次回予測</p>
+    </div>
+  </header>
+  <main class="inner">
+    <nav class="nav">
+      <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">トップ</a>
+      <a href="/daily" class="{% if request.url.path == '/daily' %}active{% endif %}">単日分析</a>
+      <a href="/trend" class="{% if request.url.path == '/trend' %}active{% endif %}">傾向分析</a>
+      <a href="/history" class="{% if request.url.path == '/history' %}active{% endif %}">過去データ管理</a>
+      <a href="/admin" class="{% if request.url.path == '/admin' %}active{% endif %}">管理</a>
+    </nav>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

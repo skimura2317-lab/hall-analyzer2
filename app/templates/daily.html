@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>単日分析</h2>
+  <form method="get" class="filters">
+    <div>
+      <label>ホール</label>
+      <select name="hall_name" onchange="this.form.submit()">
+        {% for hall in halls %}
+          <option value="{{ hall }}" {% if hall == selected_hall %}selected{% endif %}>{{ hall }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>日付</label>
+      <select name="play_date">
+        {% for d in dates %}
+          <option value="{{ d }}" {% if d == selected_date %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="btnwrap">
+      <button type="submit">分析する</button>
+    </div>
+  </form>
+</section>
+
+{% if result %}
+<div class="stats">
+  <div class="stat"><span>台数</span><strong>{{ result.total }}</strong></div>
+  <div class="stat"><span>勝率</span><strong>{{ result.win_rate }}%</strong></div>
+  <div class="stat"><span>総差枚</span><strong>{{ result.total_diff }}</strong></div>
+  <div class="stat"><span>平均差枚</span><strong>{{ result.avg_diff }}</strong></div>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>位置傾向</h2>
+    <p>角/角2平均: <strong>{{ result.corner_avg }}</strong></p>
+    <p>中央平均: <strong>{{ result.center_avg }}</strong></p>
+    <p>判定:
+      <strong>
+      {% if result.corner_avg > result.center_avg %}角寄り
+      {% elif result.corner_avg < result.center_avg %}中央寄り
+      {% else %}拮抗{% endif %}
+      </strong>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>強い末尾</h2>
+    {% if result.tails %}
+      <p>最強末尾: <strong>{{ result.tails[0].tail }}</strong></p>
+      <p>勝率: <strong>{{ result.tails[0].rate }}%</strong></p>
+      <p>平均差枚: <strong>{{ result.tails[0].avg }}</strong></p>
+    {% else %}
+      <p class="muted">なし</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>最有力並び</h2>
+    {% if result.nami %}
+      <p>台番: <strong>{{ result.nami[0].start }} - {{ result.nami[0].end }}</strong></p>
+      <p>平均差枚: <strong>{{ result.nami[0].avg }}</strong></p>
+      <p>信頼度: <strong>{{ result.nami[0].confidence }}%</strong></p>
+    {% else %}
+      <p class="muted">なし</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if prediction and prediction.machine_predictions %}
+<div class="grid">
+  <section class="card">
+    <h2>次回予測：狙い機種</h2>
+    <ul>
+      {% for p in prediction.machine_predictions[:5] %}
+      <li>{{ p.machine }} <strong>{{ p.score }}</strong></li>
+      {% endfor %}
+    </ul>
+    <p class="muted">同ホール × 同イベントの過去日を優先して集計</p>
+  </section>
+  <section class="card">
+    <h2>次回予測：強い末尾</h2>
+    <ul>
+      {% for p in prediction.tail_predictions[:5] %}
+      <li>末尾 {{ p.tail }} <strong>{{ p.score }}</strong></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>次回予測：並び候補</h2>
+    <ul>
+      {% for p in prediction.nami_predictions[:5] %}
+      <li>{{ p.interval }} <strong>{{ p.score }}</strong></li>
+      {% endfor %}
+    </ul>
+    <p class="muted">参照日数: {{ prediction.source_days }}</p>
+  </section>
+</div>
+{% endif %}
+
+<section class="card">
+  <h2>狙い機種ランキング</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>順位</th><th>機種</th><th>台数</th><th>勝率</th><th>平均差枚</th><th>最大差枚</th><th>1000枚超率</th><th>評価</th></tr>
+      </thead>
+      <tbody>
+        {% for m in result.machine_rank %}
+        <tr>
+          <td>{{ loop.index }}</td><td>{{ m.machine }}</td><td>{{ m.count }}</td><td>{{ m.rate }}%</td>
+          <td>{{ m.avg }}</td><td>{{ m.max_diff }}</td><td>{{ m.over_1000_ratio }}%</td><td>{{ m.score }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>並び候補一覧</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>順位</th><th>開始</th><th>終了</th><th>機種</th><th>勝ち台数</th><th>平均差枚</th><th>同機種</th><th>信頼度</th></tr>
+      </thead>
+      <tbody>
+        {% for n in result.nami %}
+        <tr>
+          <td>{{ loop.index }}</td><td>{{ n.start }}</td><td>{{ n.end }}</td><td>{{ n.machines }}</td>
+          <td>{{ n.wins }}/3</td><td>{{ n.avg }}</td><td>{{ '○' if n.same_machine else '-' }}</td><td>{{ n.confidence }}%</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="muted">並び候補なし</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

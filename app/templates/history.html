@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>過去データ管理</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>日付</th><th>ホール</th><th>元イベント</th><th>正規イベント</th><th>台数</th><th>勝率</th><th>平均差枚</th></tr>
+      </thead>
+      <tbody>
+        {% for g in groups %}
+        <tr>
+          <td>{{ g.play_date }}</td>
+          <td>{{ g.hall_name }}</td>
+          <td>{{ g.event_name }}</td>
+          <td>{{ g.normalized_event_name }}</td>
+          <td>{{ g.count }}</td>
+          <td>{{ g.win_rate }}%</td>
+          <td>{{ g.avg_diff }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="muted">データがありません</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

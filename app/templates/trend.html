@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>傾向分析</h2>
+  <form method="get" class="filters">
+    <div>
+      <label>ホール</label>
+      <select name="hall_name" onchange="this.form.submit()">
+        <option value="">全ホール</option>
+        {% for hall in halls %}
+          <option value="{{ hall }}" {% if hall == selected_hall %}selected{% endif %}>{{ hall }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>イベント（正規化後）</label>
+      <select name="event_name">
+        <option value="">全イベント</option>
+        {% for e in events %}
+          <option value="{{ e }}" {% if e == selected_event %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="btnwrap">
+      <button type="submit">傾向を見る</button>
+    </div>
+  </form>
+</section>
+
+{% if result %}
+<div class="grid">
+  <section class="card">
+    <h2>傾向サマリ</h2>
+    <p>対象日数: <strong>{{ result.days | length }}</strong></p>
+    <p>対象機種数: <strong>{{ result.machine_stats | length }}</strong></p>
+  </section>
+  <section class="card">
+    <h2>強い機種</h2>
+    {% if result.machine_stats %}
+      <p>最有力機種: <strong>{{ result.machine_stats[0].machine }}</strong></p>
+      <p>勝率: <strong>{{ result.machine_stats[0].rate }}%</strong></p>
+      <p>平均差枚: <strong>{{ result.machine_stats[0].avg }}</strong></p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>強い末尾</h2>
+    {% if result.tail_stats %}
+      <p>最強末尾: <strong>{{ result.tail_stats[0].tail }}</strong></p>
+      <p>勝率: <strong>{{ result.tail_stats[0].rate }}%</strong></p>
+      <p>平均差枚: <strong>{{ result.tail_stats[0].avg }}</strong></p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>再現並び</h2>
+    <ul>
+      {% for r in result.recurrence.top_intervals[:5] %}
+      <li>{{ r.interval }} <strong>{{ r.count }}回</strong></li>
+      {% else %}
+      <li class="muted">なし</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>再現機種</h2>
+    <ul>
+      {% for r in result.recurrence.top_machines[:5] %}
+      <li>{{ r.machine }} <strong>{{ r.count }}日</strong></li>
+      {% else %}
+      <li class="muted">なし</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>次回予測</h2>
+    {% if prediction %}
+      <p>狙い機種: <strong>{% if prediction.machine_predictions %}{{ prediction.machine_predictions[0].machine }}{% else %}-{% endif %}</strong></p>
+      <p>強い末尾: <strong>{% if prediction.tail_predictions %}{{ prediction.tail_predictions[0].tail }}{% else %}-{% endif %}</strong></p>
+      <p>並び候補: <strong>{% if prediction.nami_predictions %}{{ prediction.nami_predictions[0].interval }}{% else %}-{% endif %}</strong></p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>機種別傾向</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>順位</th><th>機種</th><th>対象台数</th><th>登場日数</th><th>勝率</th><th>平均差枚</th><th>1000枚超日数</th><th>評価</th></tr>
+      </thead>
+      <tbody>
+        {% for m in result.machine_stats %}
+        <tr>
+          <td>{{ loop.index }}</td><td>{{ m.machine }}</td><td>{{ m.count }}</td><td>{{ m.show_dates }}</td>
+          <td>{{ m.rate }}%</td><td>{{ m.avg }}</td><td>{{ m.hit_dates }}</td><td>{{ m.score }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>イベント日一覧</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>日付</th><th>ホール</th><th>イベント</th><th>台数</th><th>勝率</th><th>平均差枚</th><th>総差枚</th></tr>
+      </thead>
+      <tbody>
+        {% for d in result.days %}
+        <tr>
+          <td>{{ d.play_date }}</td><td>{{ d.hall_name }}</td><td>{{ d.normalized_event_name }}</td>
+          <td>{{ d.count }}</td><td>{{ d.win_rate }}%</td><td>{{ d.avg_diff }}</td><td>{{ d.total_diff }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid">
+  <section class="card">
+    <h2>まずやること</h2>
+    <ol>
+      <li>最初はサンプルデータ入りで起動</li>
+      <li>本物のCSVは「管理」から取り込み</li>
+      <li>必要ならイベント辞書を追加</li>
+      <li>「単日分析」で当日の形を見る</li>
+      <li>「傾向分析」で再現性と次回予測を見る</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>保存先</h2>
+    <p><strong>data/hall_analyzer.db</strong></p>
+    <p class="muted">データ本体とイベント辞書をSQLiteで管理します。</p>
+  </section>
+</div>
+
+<div class="stats">
+  <div class="stat"><span>総レコード</span><strong>{{ counts.record_count }}</strong></div>
+  <div class="stat"><span>ホール数</span><strong>{{ counts.hall_count }}</strong></div>
+  <div class="stat"><span>日付数</span><strong>{{ counts.date_count }}</strong></div>
+  <div class="stat"><span>機種数</span><strong>{{ counts.machine_count }}</strong></div>
+  <div class="stat"><span>イベント辞書数</span><strong>{{ counts.alias_count }}</strong></div>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <h2>登録ホール</h2>
+    {% if halls %}
+      <ul>{% for hall in halls %}<li>{{ hall }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="muted">データがありません</p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>登録日付</h2>
+    {% if dates %}
+      <ul>{% for d in dates[:10] %}<li>{{ d }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="muted">データがありません</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
